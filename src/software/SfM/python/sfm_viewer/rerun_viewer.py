@@ -65,11 +65,9 @@ def read_and_log_sparse_reconstruction(args) -> None:
         rr.log(
             entity_name,
             rr.Transform3D(
-                rr.TranslationAndMat3x3(
-                    translation = t,
-                    mat3x3 = rot,
-                    from_parent=True,
-                    )
+                translation = t,
+                mat3x3 = rot,
+                relation = rr.TransformRelation.ChildFromParent,
             )
         )
 
@@ -85,7 +83,7 @@ def read_and_log_sparse_reconstruction(args) -> None:
             )
         )
         if args.show_images and filename in args.show_images:
-            rr.log(entity_name, rr.ImageEncoded(path=root_path + "/" + filename))
+            rr.log(entity_name, rr.EncodedImage(path=root_path + "/" + filename))
 
     # Collect 3D points
     print("Setup Structure")
