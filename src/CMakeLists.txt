@@ -438,11 +438,12 @@ endif()
 # Rerun
 # ==============================================================================
 # - enabled only if OpenMVG_USE_RERUN is set to ON
+# - use a Rerun Viewer of the same version (e.g. pip install rerun-sdk==0.46.0)
 # ==============================================================================
 if (OpenMVG_USE_RERUN)
   include(FetchContent)
   FetchContent_Declare(rerun_sdk URL
-    https://github.com/rerun-io/rerun/releases/download/prerelease/rerun_cpp_sdk.zip)
+    https://github.com/rerun-io/rerun/releases/download/0.46.0/rerun_cpp_sdk.zip)
   FetchContent_MakeAvailable(rerun_sdk)
 endif()
 
