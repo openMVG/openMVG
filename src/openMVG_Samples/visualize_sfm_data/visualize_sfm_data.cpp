@@ -63,7 +63,7 @@ int main(int argc, char* argv[]) {
       const auto& view_pose = views_poses.at(id_pose);
       Eigen::Vector3d view_translation = view_pose.translation();
 
-      rerun::datatypes::Mat3x3 rr_rotation{
+      rerun::Mat3x3 rr_rotation{
           {static_cast<float>(view_pose.rotation()(0, 0)),
            static_cast<float>(view_pose.rotation()(1, 0)),
            static_cast<float>(view_pose.rotation()(2, 0)),
@@ -74,7 +74,7 @@ int main(int argc, char* argv[]) {
            static_cast<float>(view_pose.rotation()(1, 2)),
            static_cast<float>(view_pose.rotation()(2, 2))}};
 
-      rerun::datatypes::Vec3D rr_translation{
+      rerun::Vec3D rr_translation{
           static_cast<float>(view_translation(0)),
           static_cast<float>(view_translation(1)),
           static_cast<float>(view_translation(2))};
@@ -83,7 +83,7 @@ int main(int argc, char* argv[]) {
           camera_entity + view_file_name,
           rerun::archetypes::Transform3D(rr_translation, rr_rotation, true));
 
-      const rerun::datatypes::Vec2D resolution{
+      const rerun::Vec2D resolution{
           static_cast<float>(view->ui_width),
           static_cast<float>(view->ui_height)};
 
@@ -100,7 +100,7 @@ int main(int argc, char* argv[]) {
             rerun::Image(
                 img.GetMat().data()->data(),
                 { static_cast<uint32_t>(img.cols()), static_cast<uint32_t>(img.rows()) },
-                rerun::datatypes::ColorModel::RGB));
+                rerun::ColorModel::RGB));
       }
     }
   }
