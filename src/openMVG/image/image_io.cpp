@@ -509,7 +509,14 @@ int ReadPnmStream(FILE *file,
   }
 
   // Read pixels.
-  (*array).resize( values[1] * values[0] * (*depth));
+  if (values[0] <= 0 || values[1] <= 0)
+    return 0;
+  const size_t pixel_bytes =
+    static_cast<size_t>(values[1]) * static_cast<size_t>(values[0]) * static_cast<size_t>(*depth);
+  if (pixel_bytes / static_cast<size_t>(*depth) / static_cast<size_t>(values[0]) != static_cast<size_t>(values[1])
+      || pixel_bytes > (static_cast<size_t>(1) << 32))
+    return 0;
+  (*array).resize(pixel_bytes);
   *w = values[0];
   *h = values[1];
   res = fread( &(*array)[0], 1, array->size(), file);
