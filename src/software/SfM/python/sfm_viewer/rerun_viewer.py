@@ -67,11 +67,9 @@ def read_and_log_sparse_reconstruction(args) -> None:
         rr.log(
             entity_name,
             rr.Transform3D(
-                rr.TranslationAndMat3x3(
-                    translation = t,
-                    mat3x3 = rot,
-                    from_parent=True,
-                    )
+                translation = t,
+                mat3x3 = rot,
+                relation = rr.TransformRelation.ChildFromParent,
             )
         )
 
@@ -87,7 +85,7 @@ def read_and_log_sparse_reconstruction(args) -> None:
             )
         )
         if args.show_images and filename in args.show_images:
-            rr.log(entity_name, rr.ImageEncoded(path=str(Path(root_path) / view_data.get("local_path", "") / filename)))
+            rr.log(entity_name, rr.EncodedImage(path=str(Path(root_path) / view_data.get("local_path", "") / filename)))
 
     # Collect 3D points
     print("Setup Structure")
@@ -158,7 +156,6 @@ def main() -> None:
         action="extend", nargs="+", type=str,
         help="Show the keypoints used for the SfM scene for the given image filename list (i.e --show-keypoints 100_7100.JPG 100_7101.JPG"
     )
-    rr.init("openMVG ReRun sfm_data viewer")
     rr.script_add_args(parser)
     args = parser.parse_args()
 
