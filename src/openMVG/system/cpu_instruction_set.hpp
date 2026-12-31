@@ -62,7 +62,7 @@ class CpuInstructionSet
 
       const std::bitset<32> Ecx (cpui[2]);
       m_AVX = Ecx[28];
-      m_SSE3 = Edx[0];
+      m_SSE3 = Ecx[0];
       m_SSE41 = Ecx[19];
       m_SSE42 = Ecx[20];
       m_POPCNT = Ecx[23];
