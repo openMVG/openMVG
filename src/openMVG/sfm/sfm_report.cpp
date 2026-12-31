@@ -51,6 +51,39 @@ double ComputePercentile(const std::vector<T>& sorted_vec, double pct)
   return (1.0 - weight) * static_cast<double>(sorted_vec[lower]) + weight * static_cast<double>(sorted_vec[upper]);
 }
 
+void AccumulateTrackPairs(
+  const std::vector<IndexT> & obs_view_ids,
+  const std::vector<Vec3> & ray_dirs,
+  Hash_Map<Pair, IndexT> & covisibility_counts,
+  std::vector<double> & max_parallax_angles)
+{
+  // Accumulate covisibility for pairs
+  for (size_t i = 0; i < obs_view_ids.size(); ++i)
+  {
+    for (size_t j = i + 1; j < obs_view_ids.size(); ++j)
+    {
+      const IndexT id1 = std::min(obs_view_ids[i], obs_view_ids[j]);
+      const IndexT id2 = std::max(obs_view_ids[i], obs_view_ids[j]);
+      covisibility_counts[std::make_pair(id1, id2)] += 1;
+    }
+  }
+
+  // Parallax angle for this track
+  if (ray_dirs.size() >= 2)
+  {
+    // acos is decreasing, so only the smallest dot product needs conversion.
+    double min_dot = 1.0;
+    for (size_t i = 0; i < ray_dirs.size(); ++i)
+    {
+      for (size_t j = i + 1; j < ray_dirs.size(); ++j)
+      {
+        min_dot = std::min(min_dot, ray_dirs[i].dot(ray_dirs[j]));
+      }
+    }
+    max_parallax_angles.push_back(std::acos(std::max(-1.0, min_dot)) * (180.0 / M_PI));
+  }
+}
+
 } // namespace
 
 bool Generate_SfM_Report
@@ -81,7 +114,7 @@ bool Generate_SfM_Report
   IndexT total_observations = 0;
 
   // Covisibility tracking: map of camera pair (c1, c2) with c1 < c2 -> shared landmarks count
-  std::map<std::pair<IndexT, IndexT>, IndexT> covisibility_counts;
+  Hash_Map<Pair, IndexT> covisibility_counts;
 
   // Parallax angles for triangulation
   std::vector<double> max_parallax_angles;
@@ -134,33 +167,7 @@ bool Generate_SfM_Report
       }
     }
 
-    // Accumulate covisibility for pairs
-    for (size_t i = 0; i < obs_view_ids.size(); ++i)
-    {
-      for (size_t j = i + 1; j < obs_view_ids.size(); ++j)
-      {
-        const IndexT id1 = std::min(obs_view_ids[i], obs_view_ids[j]);
-        const IndexT id2 = std::max(obs_view_ids[i], obs_view_ids[j]);
-        covisibility_counts[std::make_pair(id1, id2)] += 1;
-      }
-    }
-
-    // Parallax angle for this track
-    if (ray_dirs.size() >= 2)
-    {
-      double max_ang_deg = 0.0;
-      for (size_t i = 0; i < ray_dirs.size(); ++i)
-      {
-        for (size_t j = i + 1; j < ray_dirs.size(); ++j)
-        {
-          const double dot = std::max(-1.0, std::min(1.0, ray_dirs[i].dot(ray_dirs[j])));
-          const double ang = std::acos(dot) * (180.0 / M_PI);
-          if (ang > max_ang_deg)
-            max_ang_deg = ang;
-        }
-      }
-      max_parallax_angles.push_back(max_ang_deg);
-    }
+    AccumulateTrackPairs(obs_view_ids, ray_dirs, covisibility_counts, max_parallax_angles);
   }
 
   // HTML layout tags
